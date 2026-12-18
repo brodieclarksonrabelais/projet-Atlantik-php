@@ -1,0 +1,17 @@
+### 1. Test de connexion - Succès
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "identifiant": "tiprez@rabelais.fr",
+  "motdepasse": "admin"
+}
+
+### 2. Test de connexion - Échec (mauvais mot de passe)
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "identifiant": "nolwenn.legall@free.fr",
+  "motdepasse": "mauvais_mdp"
+}

@@ -10,6 +10,13 @@ class ModeleTraversee extends Model
     protected $returnType = 'object'; 
     protected $allowedFields = ['noliaison', 'nobateau', 'dateheuredepart', 'dateheurearrivee'];
 
+    public function getUneTraversee($notraversee)
+    {
+        return $this->where('trav.notraversee', $notraversee)
+            ->get()
+            ->getRow();
+    }
+
     public function getTraverseeParLiaisonEtDate($noliaison, $dateheuredepart)
     {
         return $this->join('bateau b', 't.nobateau = b.nobateau','inner')

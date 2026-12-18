@@ -1,5 +1,6 @@
 <?php
 namespace App\Controllers;
+use CodeIgniter\API\ResponseTrait;
 use App\Models\ModeleClient;
 use App\Models\ModeleLiaison;
 use App\Models\ModeleTarif;
@@ -192,5 +193,36 @@ Atlantik.
         return view('Templates/Header')
         .view('Client/vue_HistoriqueReservation', $data)
         .view('Templates/Footer');
+    }
+
+    use ResponseTrait;
+    public function login()
+    {
+        $json = $this->request->getJSON();
+        $identifiant = $json->identifiant ?? '';
+        $motDePasse  = $json->motdepasse ?? '';
+
+        if ($identifiant === '' || $motDePasse === '') {
+            return $this->respond(['success' => false, 'message' => 'Identifiant et mot de passe requis'], 400);
+        }
+
+        $modClient = new ModeleClient();
+        // Méthode codée dans le modèle
+        $client = $modClient->retournerUtilisateur($identifiant, $motDePasse);
+
+        if ($client) {
+            return $this->respond([
+                'success' => true,
+                'message' => 'Connexion réussie',
+                'utilisateur' => [
+                    'numero'      => $client->NOCLIENT,
+                    'identifiant' => $client->MEL,
+                    'nom'         => $client->NOM,
+                    'prenom'      => $client->PRENOM
+                ]
+            ]);
+        }
+
+        return $this->respond(['success' => false, 'message' => 'Identifiants incorrects'], 401);
     }
 }
