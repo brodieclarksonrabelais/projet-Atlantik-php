@@ -12,7 +12,7 @@ class Reservations extends ResourceController
     public function index()
     {
         $modRes = new ModeleReservation();
-        $donnees = $modRes->findAll();
+        $donnees = $modRes->getReservations();
         return $this->respond($donnees);
     }
 

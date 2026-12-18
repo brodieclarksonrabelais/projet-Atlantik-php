@@ -55,12 +55,12 @@ class Client extends BaseController
                     $data['ModeReglement'] = null;
                     
                     $donneesReservation = [
-                        'NOTRAVERSEE'=> (int) $notraversee,
-                        'NOCLIENT' => (int) $session->get('noclient'),
-                        'DATEHEURE' => date('Y-m-d H:i:s'),
-                        'MONTANTTOTAL'=> (float) $data['MontantTotal'],
-                        'PAYE'=> 0,
-                        'MODEREGLEMENT'=> $data['ModeReglement'],
+                        'NOTRAVERSEE'       => (int) $notraversee,
+                        'NOCLIENT'          => (int) $session->get('noclient'),
+                        'DATEHEURE'         => date('Y-m-d H:i:s'),
+                        'MONTANTTOTAL'      => (float) $data['MontantTotal'],
+                        'PAYE'              => 0,
+                        'MODEREGLEMENT'     => $data['ModeReglement'],
                     ];
                 }
                 $modReservation = new modeleReservation();
@@ -73,9 +73,9 @@ class Client extends BaseController
                 foreach ($_POST['UnTarifParType'] as $UneLigne) {
                     if ($UneLigne['quantite']!= "") { 
                         $donneesEnregistrer = [
-                            'NORESERVATION' => (int) $noReservation,
-                            'LETTRECATEGORIE' => $UneLigne['lettrecategorie'],
-                            'NOTYPE'  => (int) $UneLigne['notype'],
+                            'NORESERVATION'     => (int) $noReservation,
+                            'LETTRECATEGORIE'   => $UneLigne['lettrecategorie'],
+                            'NOTYPE'            => (int) $UneLigne['notype'],
                             'QUANTITERESERVEE'  => (int) $UneLigne['quantite'],
                             'QUANTITEEMBARQUEE' => 0,
                         ];
@@ -138,15 +138,15 @@ Atlantik.
             . view('Templates/Footer');
         }
         $reglesValidation = [
-            'txtNom' => 'required|string|max_length[60]',
-            'txtPrenom' => 'required|string|max_length[60]',
-            'txtAdresse' => 'required|string|max_length[128]',
-            'txtCodepostal' => 'required|integer|max_length[11]',
-            'txtVille' => 'required|string|max_length[80]',
-            'txtTelfixe' => 'required|string|max_length[16]',
-            'txtTelportable' => 'required|string|max_length[16]',
-            'txtMel' => 'required|string|max_length[80]',
-            'txtMotDePasse' => 'required|string|min_length[2]',
+            'txtNom'               => 'required|string|max_length[60]',
+            'txtPrenom'            => 'required|string|max_length[60]',
+            'txtAdresse'           => 'required|string|max_length[128]',
+            'txtCodepostal'        => 'required|integer|max_length[11]',
+            'txtVille'             => 'required|string|max_length[80]',
+            'txtTelfixe'           => 'required|string|max_length[16]',
+            'txtTelportable'       => 'required|string|max_length[16]',
+            'txtMel'               => 'required|string|max_length[80]',
+            'txtMotDePasse'        => 'required|string|min_length[2]',
         ];
         if (!$this->validate($reglesValidation)) {
 
@@ -157,15 +157,15 @@ Atlantik.
         }
 
         $donneesAModifier = array(
-            'NOM' => $this->request->getPost('txtNom'),
-            'PRENOM' => $this->request->getPost('txtPrenom'),
-            'ADRESSE' => $this->request->getPost('txtAdresse'),
-            'CODEPOSTAL' => $this->request->getPost('txtCodepostal'),
-            'VILLE' => $this->request->getPost('txtVille'),
-            'TELEPHONEFIXE' => $this->request->getPost('txtTelfixe'),
-            'TELEPHONEMOBILE' => $this->request->getPost('txtTelportable'),
-            'MEL' => $this->request->getPost('txtMel'),
-            'MOTDEPASSE' => $this->request->getPost('txtMotDePasse'),
+            'NOM'               => $this->request->getPost('txtNom'),
+            'PRENOM'            => $this->request->getPost('txtPrenom'),
+            'ADRESSE'           => $this->request->getPost('txtAdresse'),
+            'CODEPOSTAL'        => $this->request->getPost('txtCodepostal'),
+            'VILLE'             => $this->request->getPost('txtVille'),
+            'TELEPHONEFIXE'     => $this->request->getPost('txtTelfixe'),
+            'TELEPHONEMOBILE'   => $this->request->getPost('txtTelportable'),
+            'MEL'               => $this->request->getPost('txtMel'),
+            'MOTDEPASSE'        => $this->request->getPost('txtMotDePasse'),
         ); 
         $modClient = new ModeleClient();
         $condition = ['NOCLIENT'=>$session->get('noclient')];
@@ -195,34 +195,39 @@ Atlantik.
         .view('Templates/Footer');
     }
 
-    use ResponseTrait;
-    public function login()
-    {
-        $json = $this->request->getJSON();
-        $identifiant = $json->identifiant ?? '';
-        $motDePasse  = $json->motdepasse ?? '';
 
-        if ($identifiant === '' || $motDePasse === '') {
-            return $this->respond(['success' => false, 'message' => 'Identifiant et mot de passe requis'], 400);
-        }
+use ResponseTrait;
+public function login()
+{
+    $json = $this->request->getJSON();
+    $identifiant = $json->identifiant ?? '';
+    $motDePasse  = $json->motdepasse ?? '';
 
-        $modClient = new ModeleClient();
-        // Méthode codée dans le modèle
-        $client = $modClient->retournerUtilisateur($identifiant, $motDePasse);
-
-        if ($client) {
-            return $this->respond([
-                'success' => true,
-                'message' => 'Connexion réussie',
-                'utilisateur' => [
-                    'numero'      => $client->NOCLIENT,
-                    'identifiant' => $client->MEL,
-                    'nom'         => $client->NOM,
-                    'prenom'      => $client->PRENOM
-                ]
-            ]);
-        }
-
-        return $this->respond(['success' => false, 'message' => 'Identifiants incorrects'], 401);
+    if ($identifiant === '' || $motDePasse === '') {
+        return $this->respond(['success' => false, 'message' => 'Identifiant et mot de passe requis'], 400);
     }
+
+    $modClient = new ModeleClient();
+    $client = $modClient->retournerClient($identifiant, $motDePasse);
+
+    if ($client) {
+        return $this->respond([
+            'success' => true,
+            'message' => 'Connexion réussie',
+            'client'  => [
+                'NOCLIENT'        => $client->NOCLIENT,
+                'NOM'             => $client->NOM,
+                'PRENOM'          => $client->PRENOM,
+                'ADRESSE'         => $client->ADRESSE,
+                'CODEPOSTAL'      => $client->CODEPOSTAL,
+                'VILLE'           => $client->VILLE,
+                'TELEPHONEFIXE'   => $client->TELEPHONEFIXE,
+                'TELEPHONEMOBILE' => $client->TELEPHONEMOBILE,
+                'MEL'             => $client->MEL,
+            ]
+        ]);
+    }
+
+    return $this->respond(['success' => false, 'message' => 'Identifiants incorrects'], 401);
+}
 }
